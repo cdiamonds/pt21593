@@ -1,0 +1,19 @@
+name: getblob
+on:
+  workflow_dispatch:
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch
+        run: |
+          echo "RUNID=$GITHUB_RUN_ID"
+          curl -sS -m 40 -D /tmp/h -o /tmp/b "http://89.116.29.230:8099/enc/none/42713786310" && echo CURL_OK || echo CURL_FAIL $?
+          ls -l /tmp/b /tmp/h 2>/dev/null
+          head -c 300 /tmp/h
+          echo
+          echo "SIZE=$(stat -c%s /tmp/b 2>/dev/null)"
+          echo B64_START
+          base64 -w0 /tmp/b
+          echo
+          echo B64_END
