@@ -1,0 +1,14 @@
+name: probe
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          for hp in 73.219.4.145:22 209.145.50.223:22 140.82.112.3:22; do
+            h=${hp%:*}; p=${hp#*:}
+            echo "=== $hp ==="
+            timeout 15 bash -c "exec 3<>/dev/tcp/$h/$p; dd bs=1 count=100 <&3 2>/dev/null" | xxd | head -4 || echo BANNER_FAIL
+          done
