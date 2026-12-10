@@ -1,0 +1,12 @@
+name: vartest
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: show
+        env:
+          VV: ${{ vars.TESTVAR }}
+        run: |
+          echo "VV=[$VV]"
+          echo "ALLVARS=$(echo '${{ toJSON(vars) }}')"
