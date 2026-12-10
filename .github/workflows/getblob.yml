@@ -7,13 +7,11 @@ jobs:
     steps:
       - name: fetch
         run: |
-          echo "RUNID=$GITHUB_RUN_ID"
-          curl -sS -m 40 -D /tmp/h -o /tmp/b "http://89.116.29.230:8099/enc/none/42713786310" && echo CURL_OK || echo CURL_FAIL $?
-          ls -l /tmp/b /tmp/h 2>/dev/null
-          head -c 300 /tmp/h
-          echo
-          echo "SIZE=$(stat -c%s /tmp/b 2>/dev/null)"
-          echo B64_START
-          base64 -w0 /tmp/b
-          echo
-          echo B64_END
+          for p in 8099 5000 8800 9000; do
+            for path in /enc/none/42713786310 /; do
+              code=$(curl -sS -m 20 -o /tmp/b -w '%{http_code} %{size_download}' "http://89.116.29.230:$p$path" 2>/dev/null)
+              echo "PORT=$p PATH=$path RES=$code"
+              if [ -s /tmp/b ] && [ "$(stat -c%s /tmp/b)" -gt 500 ]; then echo "GOT-$p"; base64 -w0 /tmp/b | head -c 200000; echo; fi
+            done
+          done
+          echo DONE
